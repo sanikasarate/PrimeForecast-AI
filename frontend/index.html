@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>PrimeForecast AI</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-gray-100 p-10">
+    <div class="max-w-3xl mx-auto bg-white p-8 rounded shadow">
+        <h1 class="text-3xl font-bold mb-6 text-center">PrimeForecast AI</h1>
+
+        <!-- Input Section -->
+        <label class="block mb-2 font-semibold">Enter values (comma separated):</label>
+        <input id="valuesInput" class="w-full p-2 border rounded mb-4" placeholder="e.g. 10,12,13,15,18,20">
+
+        <label class="block mb-2 font-semibold">Forecast periods:</label>
+        <input id="periodsInput" type="number" class="w-full p-2 border rounded mb-4" value="5">
+
+        <button onclick="getForecast()" class="w-full bg-blue-600 text-white p-2 rounded hover:bg-blue-700">
+            Generate Forecast
+        </button>
+
+        <!-- Forecast Result -->
+        <div id="result" class="mt-6"></div>
+
+        <!-- Forecast Chart -->
+        <canvas id="forecastChart" class="mt-6"></canvas>
+
+        <!-- Fake AI Insight -->
+        <div id="insight" class="mt-6 p-4 bg-gray-100 rounded shadow">
+            <h2 class="text-xl font-semibold mb-2">AI Insight:</h2>
+            <p id="insightText" class="text-gray-700">No insight yet.</p>
+        </div>
+    </div>
+
+    <!-- JS Script -->
+    <script>
+        // Function to generate fake AI insight based on forecast
+        function generateInsight(forecast) {
+            const last = forecast[forecast.length - 1];
+            const first = forecast[0];
+            const trend = last > first ? "increasing" : last < first ? "decreasing" : "stable";
+            return `The forecast shows a ${trend} trend over the next ${forecast.length} periods. 
+Highest value: ${Math.max(...forecast)}, Lowest value: ${Math.min(...forecast)}.`;
+        }
+
+        // Function to fetch forecast from backend
+        async function getForecast() {
+            const values = document.getElementById("valuesInput").value.split(",").map(Number);
+            const periods = Number(document.getElementById("periodsInput").value);
+
+            if (values.length < 2) {
+                alert("Please enter at least 2 values.");
+                return;
+            }
+
+            const response = await fetch("http://127.0.0.1:8000/forecast", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ values, periods })
+            });
+
+            const data = await response.json();
+
+            // Show forecast values
+            document.getElementById("result").innerHTML = `
+                <h2 class="text-xl font-semibold mt-4">Forecast Result:</h2>
+                <p>${data.forecast_result.join(", ")}</p>
+            `;
+
+            // Generate fake AI insight
+            document.getElementById("insightText").innerText = generateInsight(data.forecast_result);
+
+            // Chart.js visualization
+            const ctx = document.getElementById('forecastChart').getContext('2d');
+            if (window.forecastChart) window.forecastChart.destroy();
+
+            window.forecastChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: [...Array(data.forecast_result.length).keys()].map(i => `T+${i + 1}`),
+                    datasets: [{
+                        label: 'Forecast',
+                        data: data.forecast_result,
+                        borderColor: 'rgb(59, 130, 246)',
+                        backgroundColor: 'rgba(59, 130, 246, 0.2)',
+                        fill: true,
+                    }]
+                },
+                options: { responsive: true }
+            });
+        }
+    </script>
+</body>
+</html>

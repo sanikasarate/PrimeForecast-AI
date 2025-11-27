@@ -1,0 +1,53 @@
+/* style.css - Professional styling for PrimeForecast AI */
+
+/* Body font and background */
+body {
+    font-family: 'Inter', sans-serif;
+    background: #f3f4f6;
+}
+
+/* Input fields */
+input[type="text"],
+input[type="number"] {
+    transition: all 0.3s ease;
+}
+
+input[type="text"]:focus,
+input[type="number"]:focus {
+    outline: none;
+    border-color: #2563eb;
+    box-shadow: 0 0 5px rgba(37, 99, 235, 0.5);
+}
+
+/* Button hover effect */
+button {
+    transition: background 0.3s ease;
+}
+
+button:hover {
+    background: #1d4ed8;
+}
+
+/* Forecast result box */
+#result {
+    background: #eff6ff;
+    padding: 15px;
+    border-radius: 8px;
+    border: 1px solid #93c5fd;
+    margin-top: 1rem;
+}
+
+/* AI Insight box */
+#insight {
+    background: #e0f2fe;
+    border-left: 5px solid #3b82f6;
+}
+
+#insightText {
+    font-style: italic;
+}
+
+/* Chart container */
+canvas {
+    max-height: 300px;
+}
